@@ -27,6 +27,7 @@
             'solicitacao_retirada.html',
             'relatorios.html',
             'categorias.html',
+            'fornecedores.html',
             'setores.html',
             'responsaveis.html',
             'materiais.html',

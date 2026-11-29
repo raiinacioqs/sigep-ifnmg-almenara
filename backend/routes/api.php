@@ -14,9 +14,27 @@ use App\Http\Controllers\Api\Admin\UsuarioController;
 use App\Http\Controllers\Api\MovimentacaoPatrimonialController;
 use App\Http\Controllers\Api\ManutencaoController;
 use App\Http\Controllers\Api\BemPatrimonialController;
+use App\Http\Controllers\Api\Admin\SolicitacaoAcessoController;
+use App\Http\Controllers\Api\Admin\LogSistemaController;
+use App\Http\Controllers\Api\Admin\ConfiguracaoSistemaController;
+use App\Http\Controllers\Api\Admin\BackupSistemaController;
+use App\Http\Middleware\RegistrarAuditoria;
 
 // Rota pública
 Route::post('/login', [AuthController::class, 'login']);
+Route::post(
+    '/solicitacoes-acesso',
+    [SolicitacaoAcessoController::class, 'store']
+);
+Route::post(
+    '/forgot-password',
+    [AuthController::class, 'solicitarRedefinicao']
+);
+
+Route::post(
+    '/reset-password',
+    [AuthController::class, 'redefinirSenha']
+);
 
 // Rotas para usuários autenticados
 Route::middleware(['auth:sanctum', 'usuario.ativo'])->group(function () {
@@ -27,8 +45,22 @@ Route::middleware(['auth:sanctum', 'usuario.ativo'])->group(function () {
 
     // Somente administrador
     Route::middleware('perfil:Administrador')
+        ->middleware(RegistrarAuditoria::class)
         ->prefix('admin')
         ->group(function () {
+
+            // Configurações gerais do sistema
+            Route::get('/configuracoes', [ConfiguracaoSistemaController::class, 'index']);
+            Route::put('/configuracoes', [ConfiguracaoSistemaController::class, 'update']);
+
+            // Backup manual do banco, exclusivo do administrador
+            Route::get('/backups', [BackupSistemaController::class, 'index']);
+            Route::post('/backups', [BackupSistemaController::class, 'store']);
+            Route::get('/backups/{backup}/download', [BackupSistemaController::class, 'download']);
+
+            // Logs de auditoria (consulta/exportação)
+            Route::get('/logs', [LogSistemaController::class, 'index']);
+            Route::get('/logs/exportar', [LogSistemaController::class, 'exportar']);
 
             // Gestão de usuários
             Route::get('/usuarios', [UsuarioController::class, 'index']);
@@ -46,12 +78,28 @@ Route::middleware(['auth:sanctum', 'usuario.ativo'])->group(function () {
                 ]);
             });
 
+            Route::prefix('solicitacoes-acesso')->group(function () {
+            Route::get('/', [SolicitacaoAcessoController::class, 'index']);
+            Route::get('/{solicitacao}', [SolicitacaoAcessoController::class, 'show']);
+
+            Route::post('/{solicitacao}/aprovar', [
+                SolicitacaoAcessoController::class,
+                'aprovar'
+            ]);
+
+            Route::post('/{solicitacao}/rejeitar', [
+                SolicitacaoAcessoController::class,
+                'rejeitar'
+            ]);
+        });
+
             // Consulta de usuários cadastrados
             Route::get('/usuarios', [UsuarioController::class, 'index']);
         });
 
     // Administrador e gestor do almoxarifado
     Route::middleware('perfil:Administrador,Gestor de Almoxarifado')
+        ->middleware(RegistrarAuditoria::class)
         ->prefix('gestao')
         ->group(function () {
 
@@ -122,7 +170,10 @@ Route::middleware(['auth:sanctum', 'usuario.ativo'])->group(function () {
         });
 
     // Servidor
-    Route::middleware('perfil:Servidor')->prefix('servidor')->group(function () {
+    Route::middleware('perfil:Servidor')
+        ->middleware(RegistrarAuditoria::class)
+        ->prefix('servidor')
+        ->group(function () {
 
         Route::get('/teste', function () {
             return response()->json([
@@ -136,6 +187,11 @@ Route::middleware(['auth:sanctum', 'usuario.ativo'])->group(function () {
             [SolicitacaoRetiradaController::class, 'minhasSolicitacoes']
         );
 
+        // Consulta de bens patrimoniais disponíveis para solicitação
+        Route::get(
+            '/bens-patrimoniais',
+            [BemPatrimonialController::class, 'indexServidor']
+        );
 
         // Abertura de solicitação de retirada
         Route::post(
@@ -150,6 +206,7 @@ Route::middleware(['auth:sanctum', 'usuario.ativo'])->group(function () {
 
     // Categorias: operações restritas à gestão
     Route::middleware('perfil:Gestor de Almoxarifado')
+        ->middleware(RegistrarAuditoria::class)
         ->group(function () {
             Route::post('/categorias', [CategoriaController::class, 'store']);
             Route::put('/categorias/{categoria}', [CategoriaController::class, 'update']);
@@ -162,6 +219,7 @@ Route::middleware(['auth:sanctum', 'usuario.ativo'])->group(function () {
 
     // Operações de gestão de fornecedores
     Route::middleware('perfil:Administrador,Gestor de Almoxarifado')
+        ->middleware(RegistrarAuditoria::class)
         ->group(function () {
             Route::post('/fornecedores', [FornecedorController::class, 'store']);
             Route::put('/fornecedores/{id}', [FornecedorController::class, 'update']);
@@ -174,6 +232,7 @@ Route::middleware(['auth:sanctum', 'usuario.ativo'])->group(function () {
 
     // Operações de gestão de setores
     Route::middleware('perfil:Administrador,Gestor de Almoxarifado')
+        ->middleware(RegistrarAuditoria::class)
         ->group(function () {
             Route::post('/setores', [SetorController::class, 'store']);
             Route::put('/setores/{id}', [SetorController::class, 'update']);
@@ -186,6 +245,7 @@ Route::middleware(['auth:sanctum', 'usuario.ativo'])->group(function () {
 
     // Operações de gestão de responsáveis
     Route::middleware('perfil:Administrador,Gestor de Almoxarifado')
+        ->middleware(RegistrarAuditoria::class)
         ->group(function () {
             Route::post('/responsaveis', [ResponsavelController::class, 'store']);
             Route::put('/responsaveis/{id}', [ResponsavelController::class, 'update']);
@@ -198,6 +258,7 @@ Route::middleware(['auth:sanctum', 'usuario.ativo'])->group(function () {
 
     // Operações de gestão de materiais
     Route::middleware('perfil:Gestor de Almoxarifado')
+        ->middleware(RegistrarAuditoria::class)
         ->group(function () {
             Route::post('/materiais', [MaterialController::class, 'store']);
             Route::put('/materiais/{id}', [MaterialController::class, 'update']);
@@ -207,6 +268,7 @@ Route::middleware(['auth:sanctum', 'usuario.ativo'])->group(function () {
     
     // Entradas de estoque: operações restritas à gestão
     Route::middleware('perfil:Administrador,Gestor de Almoxarifado')
+        ->middleware(RegistrarAuditoria::class)
         ->group(function () {
 
             // Cadastro de entrada

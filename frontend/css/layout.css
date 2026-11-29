@@ -276,3 +276,21 @@ html:not([data-auth-status="authenticated"])::after {
     margin-top: 16px;
     margin-bottom: 8px;
 }
+
+/* Botão Novo Fornecedor */
+#btnNovoFornecedor {
+    width: auto !important;
+    flex: 0 0 auto;
+    display: inline-flex !important;
+}
+
+/* Corrige o botão Novo Fornecedor no mobile */
+@media (max-width: 576px) {
+    #btnNovoFornecedor {
+        width: auto !important;
+        max-width: max-content !important;
+        align-self: flex-start !important;
+        flex: 0 0 auto !important;
+        display: inline-flex !important;
+    }
+}

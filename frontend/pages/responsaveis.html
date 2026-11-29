@@ -52,83 +52,68 @@
             <nav id="sidebar"
                 class="col-md-3 col-lg-2 d-none d-md-flex flex-column vh-100 sidebar-green p-3 position-fixed top-0 start-0">
 
-                <!-- 1. TOPO: Logotipo / Título (Fixo) -->
+                <!-- 1. TOPO: Logotipo / TÃ­tulo (Agora Fixo) -->
                 <div class="mb-3 pt-2 px-2 text-white flex-shrink-0">
                     <h4 class="fw-bold mb-0">SIGEP</h4>
                     <small class="text-white-50 text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;">Gestão
                         Patrimonial</small>
                 </div>
 
-                <!-- 2. MEIO: Links do Menu (Com rolagem interna automática e barra oculta via CSS) -->
+                <!-- 2. MEIO: Links do Menu (Ãrea que possui a barra de rolagem) -->
                 <div class="overflow-y-auto flex-grow-1 pe-1">
                     <ul class="nav flex-column gap-1">
                         <div class="text-white-50 text-uppercase fw-bold px-3 pt-2 pb-1"
                             style="font-size: 0.65rem; letter-spacing: 1px;">Visão Geral</div>
-
                         <li class="nav-item">
-                            <a class="nav-link text-white text-opacity-75 py-2 px-3" href="dashboard.html">
+                            <a class="nav-link text-white text-opacity-75 py-2 px-3" 
+                                href="dashboard.html">
                                 <i class="bi bi-speedometer2 me-2"></i> Dashboard
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white text-opacity-75 py-2 px-3" href="cadastro_entrada.html">
-                                <i class="bi bi-box-arrow-in-down me-2"></i> Cadastro de Entrada
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white text-opacity-75 py-2 px-3" href="estoque_atual.html">
-                                <i class="bi bi-box-seam me-2"></i> Estoque
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white text-opacity-75 py-2 px-3" href="historico.html">
-                                <i class="bi bi-clock-history me-2"></i> Histórico
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white text-opacity-75 py-2 px-3" href="manutencoes.html">
-                                <i class="bi bi-tools me-2"></i> Manutenções
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white text-opacity-75 py-2 px-3" href="solicitacao_retirada.html">
-                                <i class="bi bi-arrow-down-left-circle me-2"></i> Solicitação de Retirada
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white text-opacity-75 py-2 px-3" href="relatorios.html">
-                                <i class="bi bi-file-earmark-bar-graph me-2"></i> Relatórios
-                            </a>
+                        <li class="nav-item"><a class="nav-link text-white text-opacity-75 py-2 px-3"
+                                href="cadastro_entrada.html"><i class="bi bi-box-arrow-in-down me-2"></i> Cadastro de
+                                Entrada</a></li>
+                        <li class="nav-item"><a class="nav-link text-white text-opacity-75 py-2 px-3"
+                                href="estoque_atual.html"><i class="bi bi-box-seam me-2"></i> Estoque</a></li>
+                        <li class="nav-item"><a class="nav-link text-white text-opacity-75 py-2 px-3"
+                                href="historico.html"><i class="bi bi-clock-history me-2"></i> Histórico</a></li>
+                        <li class="nav-item"><a class="nav-link text-white text-opacity-75 py-2 px-3"
+                                href="manutencoes.html"><i class="bi bi-tools me-2"></i> Manutenções</a></li>
+                        <li class="nav-item"><a class="nav-link text-white text-opacity-75 py-2 px-3"
+                                href="solicitacao_retirada.html"><i class="bi bi-arrow-down-left-circle me-2"></i>
+                                Solicitação de
+                                Retirada</a></li>
+                        <li class="nav-item"><a class="nav-link text-white text-opacity-75 py-2 px-3"
+                                href="relatorios.html"><i class="bi bi-file-earmark-bar-graph me-2"></i> Relatórios</a>
                         </li>
 
                         <div class="text-white-50 text-uppercase fw-bold px-3 pt-3 pb-1"
                             style="font-size: 0.65rem; letter-spacing: 1px;">Cadastros</div>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-white text-opacity-75 py-2 px-3" href="categorias.html">
-                                <i class="bi bi-folder me-2"></i> Categorias
-                            </a>
-                        </li>
-                        <li class="nav-item">
+                        <li class="nav-item"><a
+                                class="nav-link text-white text-opacity-75 py-2 px-3"
+                                href="categorias.html"><i class="bi bi-folder me-2"></i> Categorias</a></li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-white text-opacity-75 py-2 px-3"
+                                        href="bens-patrimoniais.html">
+                                        <i class="bi bi-pc-display me-2"></i> Bens Patrimoniais
+                                    </a>
+                                </li>
+                                <li class="nav-item">
                                     <a class="nav-link text-white text-opacity-75 py-2 px-3"
                                         href="materiais.html">
                                         <i class="bi bi-box-seam me-2"></i> Materiais
                                     </a>
                                 </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white text-opacity-75 py-2 px-3" href="setores.html">
-                                <i class="bi bi-building me-2"></i> Setores
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link active text-white fw-semibold bg-dark bg-opacity-25 rounded-2 py-2 px-3" href="responsaveis.html">
-                                <i class="bi bi-people me-2"></i> Responsáveis
-                            </a>
-                        </li>
+                        <li class="nav-item"><a class="nav-link text-white text-opacity-75 py-2 px-3"
+                                href="fornecedores.html"><i class="bi bi-truck me-2"></i> Fornecedores</a></li>
+                        <li class="nav-item"><a class="nav-link text-white text-opacity-75 py-2 px-3"
+                                href="setores.html"><i class="bi bi-building me-2"></i> Setores</a></li>
+                        <li class="nav-item"><a class="nav-link active text-white fw-semibold bg-dark bg-opacity-25 rounded-2 py-2 px-3"
+                                href="responsaveis.html"><i class="bi bi-people me-2"></i> Responsáveis</a></li>
                     </ul>
                 </div>
 
-                <!-- 3. RODAPÉ: Perfil Gestor (Fixo embaixo) -->
+                <!-- 3. RODAPÃ‰: Perfil Gestor (Fixo embaixo) -->
                 <div
                     class="user-card bg-black bg-opacity-10 p-2 rounded-3 d-flex align-items-center justify-content-between text-white mt-auto flex-shrink-0">
                     <div class="d-flex align-items-center overflow-hidden me-2">
@@ -137,7 +122,7 @@
                         <div class="overflow-hidden">
                             <h6 class="mb-0 text-truncate" style="font-size: 0.8rem; font-weight: 600;"
                                 data-usuario-nome>Gestor Almoxarifado</h6>
-                            <small class="text-white-50 text-truncate d-block" style="font-size: 0.65rem;"
+                        <small class="text-white-50 text-truncate d-block" style="font-size: 0.65rem;"
                                 data-usuario-perfil>Gestor de Almoxarifado</small>
                         </div>
                     </div>
@@ -151,10 +136,10 @@
             <main class="col-12 col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4 offset-md-3 offset-lg-2">
 
                 <div
-                    class="d-none d-md-flex justify-content-between align-items-center bg-white p-3 rounded-3 shadow-sm mb-4">
+                    class="d-flex justify-content-between align-items-center bg-white p-3 rounded-3 shadow-sm mb-4">
                     <div class="d-flex align-items-center gap-2">
                         <span class="fw-bold text-dark fs-6">Sistema de Gestão Patrimonial</span>
-                        <span class="badge bg-light text-secondary border fw-normal" style="font-size: 0.7rem;">CAMPUS
+                        <span class="badge bg-light text-secondary border fw-normal d-none d-sm-inline" style="font-size: 0.7rem;">CAMPUS
                             ALMENARA</span>
                     </div>
                     <img src="../img/almenara_horizontal_jpg.jpg" alt="Logo IFNMG Almenara"
@@ -335,7 +320,7 @@
             style="font-size: 0.65rem;">
             <i class="bi bi-clock-history d-block fs-5"></i> Histórico
         </a>
-        <a href="manutencoes.html" class="active text-center text-decoration-none py-1 px-2 text-white opacity-75"
+        <a href="manutencoes.html" class="text-center text-decoration-none py-1 px-2 text-white opacity-75"
             style="font-size: 0.65rem;">
             <i class="bi bi-tools d-block fs-5"></i> Manutenções
         </a>
@@ -351,11 +336,24 @@
             style="font-size: 0.65rem;">
             <i class="bi bi-folder d-block fs-5"></i> Categorias
         </a>
+        <a href="bens-patrimoniais.html"
+            class="text-center text-decoration-none py-1 px-2 text-white opacity-75"
+            style="font-size: 0.65rem;">
+            <i class="bi bi-pc-display d-block fs-5"></i> Bens
+        </a>
+        <a href="materiais.html" class="text-center text-decoration-none py-1 px-2 text-white opacity-75"
+            style="font-size: 0.65rem;">
+            <i class="bi bi-box-seam d-block fs-5"></i> Materiais
+        </a>
+        <a href="fornecedores.html" class="text-center text-decoration-none py-1 px-2 text-white opacity-75"
+            style="font-size: 0.65rem;">
+            <i class="bi bi-truck d-block fs-5"></i> Fornecedores
+        </a>
         <a href="setores.html" class="text-center text-decoration-none py-1 px-2 text-white opacity-75"
             style="font-size: 0.65rem;">
             <i class="bi bi-building d-block fs-5"></i> Setores
         </a>
-        <a href="responsaveis.html" class="text-center text-decoration-none py-1 px-2 text-white opacity-75"
+        <a href="responsaveis.html" class="active text-center text-decoration-none py-1 px-2 text-white rounded-2"
             style="font-size: 0.65rem;">
             <i class="bi bi-people d-block fs-5"></i> Responsáveis
         </a>

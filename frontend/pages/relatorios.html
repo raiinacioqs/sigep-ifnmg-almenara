@@ -50,14 +50,14 @@
             <nav id="sidebar"
                 class="col-md-3 col-lg-2 d-none d-md-flex flex-column vh-100 sidebar-green p-3 position-fixed top-0 start-0">
 
-                <!-- 1. TOPO: Logotipo / Título (Agora Fixo) -->
+                <!-- 1. TOPO: Logotipo / TÃ­tulo (Agora Fixo) -->
                 <div class="mb-3 pt-2 px-2 text-white flex-shrink-0">
                     <h4 class="fw-bold mb-0">SIGEP</h4>
                     <small class="text-white-50 text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;">Gestão
                         Patrimonial</small>
                 </div>
 
-                <!-- 2. MEIO: Links do Menu (Área que possui a barra de rolagem) -->
+                <!-- 2. MEIO: Links do Menu (Ãrea que possui a barra de rolagem) -->
                 <div class="overflow-y-auto flex-grow-1 pe-1">
                     <ul class="nav flex-column gap-1">
                         <div class="text-white-50 text-uppercase fw-bold px-3 pt-2 pb-1"
@@ -92,10 +92,18 @@
                                 href="categorias.html"><i class="bi bi-folder me-2"></i> Categorias</a></li>
                                 <li class="nav-item">
                                     <a class="nav-link text-white text-opacity-75 py-2 px-3"
+                                        href="bens-patrimoniais.html">
+                                        <i class="bi bi-pc-display me-2"></i> Bens Patrimoniais
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-white text-opacity-75 py-2 px-3"
                                         href="materiais.html">
                                         <i class="bi bi-box-seam me-2"></i> Materiais
                                     </a>
                                 </li>
+                        <li class="nav-item"><a class="nav-link text-white text-opacity-75 py-2 px-3"
+                                href="fornecedores.html"><i class="bi bi-truck me-2"></i> Fornecedores</a></li>
                         <li class="nav-item"><a class="nav-link text-white text-opacity-75 py-2 px-3"
                                 href="setores.html"><i class="bi bi-building me-2"></i> Setores</a></li>
                         <li class="nav-item"><a class="nav-link text-white text-opacity-75 py-2 px-3"
@@ -103,7 +111,7 @@
                     </ul>
                 </div>
 
-                <!-- 3. RODAPÉ: Perfil Gestor (Fixo embaixo) -->
+                <!-- 3. RODAPÃ‰: Perfil Gestor (Fixo embaixo) -->
                 <div
                     class="user-card bg-black bg-opacity-10 p-2 rounded-3 d-flex align-items-center justify-content-between text-white mt-auto flex-shrink-0">
                     <div class="d-flex align-items-center overflow-hidden me-2">
@@ -112,7 +120,7 @@
                         <div class="overflow-hidden">
                             <h6 class="mb-0 text-truncate" style="font-size: 0.8rem; font-weight: 600;"
                                 data-usuario-nome>Gestor Almoxarifado</h6>
-                            <small class="text-white-50 text-truncate d-block" style="font-size: 0.65rem;"
+                        <small class="text-white-50 text-truncate d-block" style="font-size: 0.65rem;"
                                 data-usuario-perfil>Gestor de Almoxarifado</small>
                         </div>
                     </div>
@@ -123,10 +131,10 @@
             </nav>
 
             <main class="col-12 col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4 offset-md-3 offset-lg-2">
-                <div class="d-none d-md-flex justify-content-between align-items-center bg-white p-3 rounded-3 shadow-sm mb-4">
+                <div class="d-flex justify-content-between align-items-center bg-white p-3 rounded-3 shadow-sm mb-4">
                     <div class="d-flex align-items-center gap-2">
                         <span class="fw-bold text-dark fs-6">Sistema de Gestão Patrimonial</span>
-                        <span class="badge bg-light text-secondary border fw-normal" style="font-size: 0.7rem;">CAMPUS ALMENARA</span>
+                        <span class="badge bg-light text-secondary border fw-normal d-none d-sm-inline" style="font-size: 0.7rem;">CAMPUS ALMENARA</span>
                     </div>
                     <img src="../img/almenara_horizontal_jpg.jpg" alt="Logo IFNMG Almenara" style="max-height: 32px; width: auto;">
                 </div>
@@ -190,10 +198,23 @@
                     </div>
                     <div class="card border-0 shadow-sm p-3 rounded-3">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <h6 class="fw-bold text-dark mb-0" style="font-size: 0.9rem;">Por Fornecedor</h6>
-                            <button class="btn btn-sm btn-success px-3 py-1 fw-semibold" style="font-size: 0.75rem;">Gerar</button>
+                            <h6 class="fw-bold text-dark mb-0" style="font-size: 0.9rem;">
+                                Por Fornecedor
+                            </h6>
+
+                            <button
+                                id="btnRelatorioPorFornecedor"
+                                class="btn btn-sm btn-success px-3 py-1 fw-semibold"
+                                style="font-size: 0.75rem;">
+                                Gerar
+                            </button>
                         </div>
-                        <p class="text-muted small mb-0" style="font-size: 0.75rem;">Bens organizados de acordo com a origem e nota fiscal.</p>
+
+                        <p class="text-muted small mb-0" style="font-size: 0.75rem;">
+                            Bens organizados de acordo com o fornecedor e a nota fiscal.
+                        </p>
+
+                        <div id="resultadoRelatorioPorFornecedor" class="mt-1"></div>
                     </div>
                     <div class="card border-0 shadow-sm p-3 rounded-3">
                     <div class="d-flex justify-content-between align-items-center mb-1">
@@ -212,21 +233,49 @@
                             Gráficos e fluxos de entradas e saídas mensais.
                         </p>
 
-                        <div id="resultadoRelatorioMovimentacoes"></div>
+                        <div id="resultadoRelatorioMovimentacoes" class="mt-2">
+                            <div id="mensagemMovimentacoes" class="text-muted small text-center py-2">
+                                Clique em "Gerar" para visualizar as movimentações do período.
+                            </div>
+
+                            <div id="containerGraficoMovimentacoes" class="d-none">
+                                <div style="position: relative; height: 260px;">
+                                    <canvas id="graficoMovimentacoesPeriodo"></canvas>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Exportação Rápida Mobile -->
+                <!-- Exportação Rápida -->
                 <div class="card border-0 shadow-sm p-3 rounded-4 mb-4">
-                    <h6 class="fw-bold text-dark mb-2" style="font-size: 0.9rem;">Exportação Rápida</h6>
+                    <h6 class="fw-bold text-dark mb-2" style="font-size: 0.9rem;">
+                        Exportação Rápida
+                    </h6>
+
                     <div class="mb-3">
-                        <label class="form-label text-muted small" style="font-size: 0.75rem;">Selecione o Período</label>
-                        <select class="form-select form-select-sm bg-light border-0 text-secondary py-2">
-                            <option selected>Últimos 30 dias</option>
-                            <option>Este Ano</option>
+                        <label
+                            for="periodoExportacaoRapida"
+                            class="form-label text-muted small"
+                            style="font-size: 0.75rem;">
+                            Selecione o Período
+                        </label>
+
+                        <select
+                            id="periodoExportacaoRapida"
+                            class="form-select form-select-sm bg-light border-0 text-secondary py-2">
+                            <option value="30" selected>Últimos 30 dias</option>
+                            <option value="ano">Este Ano</option>
                         </select>
                     </div>
-                    <button class="btn btn-success btn-sm w-100 py-2 fw-semibold">Exportar em PDF / XLS</button>
+
+                    <button
+                        id="btnExportarRapido"
+                        class="btn btn-success btn-sm w-100 py-2 fw-semibold">
+                        Exportar em PDF / XLS
+                    </button>
+
+                    <div id="resultadoExportacaoRapida" class="mt-2"></div>
                 </div>
             </main>
         </div>
@@ -250,21 +299,34 @@
             style="font-size: 0.65rem;">
             <i class="bi bi-clock-history d-block fs-5"></i> Histórico
         </a>
-        <a href="manutencoes.html" class="active text-center text-decoration-none py-1 px-2 text-white rounded-2"
-            style="font-size: 0.65rem; background-color: #14532d;">
+        <a href="manutencoes.html" class="text-center text-decoration-none py-1 px-2 text-white opacity-75"
+            style="font-size: 0.65rem;">
             <i class="bi bi-tools d-block fs-5"></i> Manutenções
         </a>
         <a href="solicitacao_retirada.html" class="text-center text-decoration-none py-1 px-2 text-white opacity-75"
             style="font-size: 0.65rem;">
             <i class="bi bi-arrow-down-left-circle d-block fs-5"></i> Retirada
         </a>
-        <a href="relatorios.html" class="text-center text-decoration-none py-1 px-2 text-white opacity-75"
+        <a href="relatorios.html" class="active text-center text-decoration-none py-1 px-2 text-white rounded-2"
             style="font-size: 0.65rem;">
             <i class="bi bi-file-earmark-bar-graph d-block fs-5"></i> Relatórios
         </a>
         <a href="categorias.html" class="text-center text-decoration-none py-1 px-2 text-white opacity-75"
             style="font-size: 0.65rem;">
             <i class="bi bi-folder d-block fs-5"></i> Categorias
+        </a>
+        <a href="bens-patrimoniais.html"
+            class="text-center text-decoration-none py-1 px-2 text-white opacity-75"
+            style="font-size: 0.65rem;">
+            <i class="bi bi-pc-display d-block fs-5"></i> Bens
+        </a>
+        <a href="materiais.html" class="text-center text-decoration-none py-1 px-2 text-white opacity-75"
+            style="font-size: 0.65rem;">
+            <i class="bi bi-box-seam d-block fs-5"></i> Materiais
+        </a>
+        <a href="fornecedores.html" class="text-center text-decoration-none py-1 px-2 text-white opacity-75"
+            style="font-size: 0.65rem;">
+            <i class="bi bi-truck d-block fs-5"></i> Fornecedores
         </a>
         <a href="setores.html" class="text-center text-decoration-none py-1 px-2 text-white opacity-75"
             style="font-size: 0.65rem;">
@@ -275,10 +337,15 @@
             <i class="bi bi-people d-block fs-5"></i> Responsáveis
         </a>
     </nav>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="../js/dashboard.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/core/api.js"></script>
     <script src="../js/core/auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
     <script src="../js/modules/relatorios.js"></script>
 </body>
 </html>

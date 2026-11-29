@@ -5,11 +5,33 @@
 
     const formulario = document.getElementById('formSolicitacaoRetirada');
     const campoMaterial = document.getElementById('material');
+    const campoTipoItem = document.getElementById('tipoItem');
     const campoQuantidade = document.getElementById('quantidade');
     const campoData = document.getElementById('dataNecessaria');
     const campoJustificativa = document.getElementById('justificativa');
     const mensagem = document.getElementById('mensagemSolicitacao');
     const botaoEnviar = document.getElementById('btnEnviarSolicitacao');
+
+    function atualizarCampoQuantidade() {
+        const patrimonio = campoTipoItem.value === 'patrimonio';
+
+        if (patrimonio) {
+            campoQuantidade.value = 1;
+            campoQuantidade.min = 1;
+            campoQuantidade.max = 1;
+            campoQuantidade.step = 1;
+            campoQuantidade.disabled = true;
+        } else {
+            campoQuantidade.disabled = false;
+            campoQuantidade.min = 0.001;
+            campoQuantidade.removeAttribute('max');
+            campoQuantidade.step = 0.001;
+
+            if (!campoQuantidade.value || Number(campoQuantidade.value) < 0.001) {
+                campoQuantidade.value = '';
+            }
+        }
+    }
 
     function exibirMensagem(texto, tipo = 'danger') {
         mensagem.innerHTML = '';
@@ -22,73 +44,73 @@
         mensagem.appendChild(alerta);
     }
 
-    async function carregarMateriais() {
+    async function carregarItens() {
+        const tipo = campoTipoItem.value;
+
+        campoMaterial.innerHTML = `
+            <option value="">Carregando itens...</option>
+        `;
+
         try {
+            let itens = [];
             let pagina = 1;
-            let materiais = [];
+            let temProximaPagina = true;
 
-            while (true) {
-                const resposta = await API.requisicao(
-                    `/materiais?status=ativo&page=${pagina}`
-                );
+            while (temProximaPagina) {
+                const endpoint = tipo === 'patrimonio'
+                    ? `/servidor/bens-patrimoniais?page=${pagina}`
+                    : `/materiais?status=ativo&page=${pagina}`;
 
-                materiais = materiais.concat(resposta.data || []);
+                const resposta = await API.requisicao(endpoint);
 
-                if (!resposta.links?.next) {
-                    break;
-                }
+                const dados = resposta.data || [];
 
+                itens = itens.concat(dados);
+
+                temProximaPagina = Boolean(resposta.links?.next);
                 pagina++;
             }
 
-            campoMaterial.innerHTML = '';
-
-            const opcaoInicial = document.createElement('option');
-            opcaoInicial.value = '';
-            opcaoInicial.textContent = 'Selecione um material...';
-            campoMaterial.appendChild(opcaoInicial);
-
-            materiais
-                .filter(material =>
-                    material.categoria?.tipo === 'consumo'
-                )
-                .forEach(material => {
-                    const quantidade = Number(
-                        material.estoque?.quantidade_atual ?? 0
-                    );
-
-                    const opcao = document.createElement('option');
-
-                    opcao.value = material.id;
-                    const unidade = material.unidade_medida;
-
-                    const unidadePlural = quantidade === 1
-                        ? unidade
-                        : unidade === 'unidade'
-                            ? 'unidades'
-                            : unidade === 'resma'
-                                ? 'resmas'
-                                : `${unidade}s`;
-
-                    opcao.textContent =
-                        `${material.nome} (Disponível: ${quantidade} ${unidadePlural})`;
-                    campoMaterial.appendChild(opcao);
-                });
-
-            if (campoMaterial.options.length === 1) {
-                campoMaterial.options[0].textContent =
-                    'Nenhum material de consumo disponível';
+            if (tipo === 'consumo') {
+                itens = itens.filter(item =>
+                    item.categoria?.tipo === 'consumo'
+                );
             }
 
+            campoMaterial.innerHTML = `
+                <option value="">Selecione um item...</option>
+            `;
+
+            if (itens.length === 0) {
+                campoMaterial.innerHTML = `
+                    <option value="">Nenhum item disponível</option>
+                `;
+                return;
+            }
+
+            itens.forEach(item => {
+                const opcao = document.createElement('option');
+
+                opcao.value = item.id;
+
+                if (tipo === 'patrimonio') {
+                    opcao.textContent =
+                        `${item.numero_tombo} - ${item.descricao} ` +
+                        `(Setor: ${item.setor?.nome || 'Não informado'})`;
+                } else {
+                    opcao.textContent =
+                        `${item.nome} - Estoque: ${item.quantidade_atual ?? 0}`;
+                }
+
+                campoMaterial.appendChild(opcao);
+            });
+
         } catch (erro) {
-            console.error('Erro ao carregar materiais:', erro);
+            console.error('Erro ao carregar itens:', erro);
 
-            campoMaterial.innerHTML =
-                '<option value="">Erro ao carregar materiais</option>';
-
-            exibirMensagem(
-                'Não foi possível carregar os materiais. Verifique a conexão com o servidor.'
-            );
+            campoMaterial.innerHTML = `
+                <option value="">Erro ao carregar itens</option>
+            `;
         }
     }
 
@@ -97,23 +119,35 @@
 
         mensagem.innerHTML = '';
 
-        const materialId = Number(campoMaterial.value);
-        const quantidade = Number(campoQuantidade.value);
+        const tipo = campoTipoItem.value;
+        const itemId = Number(campoMaterial.value);
+        const quantidade = tipo === 'patrimonio'
+            ? 1
+            : Number(campoQuantidade.value);
 
-        if (!materialId || !Number.isFinite(quantidade) || quantidade <= 0) {
-            exibirMensagem('Selecione um material e informe uma quantidade válida.');
+        if (
+            !itemId ||
+            !Number.isFinite(quantidade) ||
+            quantidade <= 0
+        ) {
+            exibirMensagem('Selecione um item e informe uma quantidade válida.');
             return;
         }
+
+        const itemSolicitado = tipo === 'patrimonio'
+            ? {
+                bem_patrimonial_id: itemId,
+                quantidade_solicitada: 1
+            }
+            : {
+                material_id: itemId,
+                quantidade_solicitada: quantidade
+            };
 
         const dados = {
             data_necessaria: campoData.value,
             justificativa: campoJustificativa.value.trim(),
-            itens: [
-                {
-                    material_id: materialId,
-                    quantidade_solicitada: quantidade
-                }
-            ]
+            itens: [itemSolicitado]
         };
 
         botaoEnviar.disabled = true;
@@ -131,6 +165,9 @@
             );
 
             formulario.reset();
+
+            atualizarCampoQuantidade();
+            await carregarItens();
             await carregarHistorico();
 
         } catch (erro) {
@@ -141,10 +178,13 @@
             if (erros) {
                 const primeiroErro = Object.values(erros).flat()[0];
 
-                exibirMensagem(primeiroErro || 'Verifique os dados informados.');
+                exibirMensagem(
+                    primeiroErro || 'Verifique os dados informados.'
+                );
             } else {
                 exibirMensagem(
-                    erro.dados?.message || 'Não foi possível registrar a solicitação.'
+                    erro.dados?.message ||
+                    'Não foi possível registrar a solicitação.'
                 );
             }
 
@@ -363,9 +403,15 @@
         }
     }
 
+    campoTipoItem.addEventListener('change', () => {
+        atualizarCampoQuantidade();
+        carregarItens();
+    });
+
     formulario.addEventListener('submit', enviarSolicitacao);
 
-    carregarMateriais();
+    atualizarCampoQuantidade();
+    carregarItens();
     carregarHistorico();
 
 })();

@@ -223,7 +223,7 @@
         const dados = {
             razao_social: document.getElementById('razaoSocial').value.trim(),
             nome_fantasia: document.getElementById('nomeFantasia').value.trim() || null,
-            cnpj: document.getElementById('cnpj').value.trim(),
+            cnpj: document.getElementById('cnpj').value.replace(/\D/g, ''),
             email: document.getElementById('emailFornecedor').value.trim() || null,
             telefone: document.getElementById('telefoneFornecedor').value.trim() || null,
             endereco: document.getElementById('enderecoFornecedor').value.trim() || null,

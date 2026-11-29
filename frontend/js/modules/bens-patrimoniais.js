@@ -237,7 +237,7 @@
 
             registros = registros.concat(resposta.data || []);
 
-            ultimaPagina = resposta.meta?.last_page || 1;
+            ultimaPagina = resposta.last_page || resposta.meta?.last_page || 1;
 
             pagina++;
 
@@ -334,7 +334,7 @@
         if (!pagina.length) {
             el.lista.innerHTML = `
                 <tr>
-                    <td colspan="6"
+                    <td colspan="7"
                         class="text-center text-muted py-4">
                         <i class="bi bi-inbox fs-3 d-block mb-2"></i>
                         Nenhum bem patrimonial encontrado.

@@ -112,9 +112,25 @@
 
                                 <div id="mensagemSolicitacao" class="mb-3"></div>
 
+                                
+                                <div class="mb-3">
+                                    <label for="tipoItem" class="form-label fw-semibold text-dark small">
+                                        Tipo de item
+                                    </label>
+
+                                    <select
+                                        id="tipoItem"
+                                        class="form-select form-select-sm py-2 bg-light border-0 text-secondary"
+                                        required
+                                    >
+                                        <option value="consumo">Material de consumo</option>
+                                        <option value="patrimonio">Bem patrimonial</option>
+                                    </select>
+                                </div>
+
                                 <div class="mb-3">
                                     <label for="material" class="form-label fw-semibold text-dark small">
-                                        Material
+                                        Item desejado
                                     </label>
 
                                     <select
@@ -123,9 +139,10 @@
                                         class="form-select form-select-sm py-2 bg-light border-0 text-secondary"
                                         required
                                     >
-                                        <option value="">Carregando materiais...</option>
+                                        <option value="">Carregando itens...</option>
                                     </select>
                                 </div>
+
 
                                 <div class="mb-3">
                                     <label for="quantidade" class="form-label fw-semibold text-dark small">
@@ -273,6 +290,6 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/core/api.js"></script>
     <script src="../js/core/auth.js"></script>
-    <script src="../js/servidor/retirada.js?v=2.0"></script>
+    <script src="../js/servidor/retirada.js?v=2.1"></script>
 </body>
 </html>

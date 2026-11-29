@@ -36,6 +36,32 @@ class BemPatrimonialController extends Controller
         return response()->json($bens);
     }
 
+    public function indexServidor()
+    {
+        $bens = BemPatrimonial::query()
+            ->with([
+                'categoria:id,nome,tipo',
+                'setor:id,nome',
+            ])
+            ->where('status', 'ativo')
+            ->select(
+                'id',
+                'numero_tombo',
+                'descricao',
+                'categoria_id',
+                'setor_id',
+                'localizacao',
+                'status'
+            )
+            ->whereHas('categoria', function ($query) {
+                $query->where('tipo', 'patrimonio')
+                    ->where('status', 'ativo');
+            })
+            ->orderBy('numero_tombo')
+            ->paginate(10);
+
+        return response()->json($bens);
+    }
 
     public function show($id)
     {
