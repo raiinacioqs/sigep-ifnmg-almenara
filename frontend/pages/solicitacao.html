@@ -47,17 +47,25 @@
             </div>
 
             <div class="mb-3">
-                <label for="setor" class="form-label small fw-semibold text-secondary">Setor/Departamento</label>
-                <input type="text" class="form-control" id="setor" placeholder="Setor/Departamento" required>
+                <label for="setor" class="form-label small fw-semibold text-secondary">
+                    Setor/Departamento
+                </label>
+
+                <select id="setor" name="setor_id" class="form-select" required>
+                    <option value="">Carregando setores...</option>
+                </select>
             </div>
 
             <div class="mb-3">
-                <label for="perfil" class="form-label small fw-semibold text-secondary">Perfil solicitado</label>
-                <select class="form-select text-muted" id="perfil" required>
+                <label for="perfil" class="form-label small fw-semibold text-secondary">
+                    Perfil solicitado
+                </label>
+
+                <select class="form-select" id="perfil" required>
                     <option value="" disabled selected>Selecione um perfil</option>
-                    <option value="administrador">Administrador do Sistema</option>
-                    <option value="gestor_almoxarifado">Gestor de Almoxarifado</option>
-                    <option value="servidor">Servidor</option>
+
+                    <option value="2">Gestor de Almoxarifado</option>
+                    <option value="3">Servidor</option>
                 </select>
             </div>
 

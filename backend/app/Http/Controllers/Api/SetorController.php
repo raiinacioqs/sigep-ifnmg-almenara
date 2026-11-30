@@ -54,6 +54,15 @@ class SetorController extends Controller
             ->setStatusCode(201);
     }
 
+    public function publicos()
+    {
+        return response()->json(
+            Setor::where('status', 'ativo')
+                ->orderBy('nome')
+                ->get(['id', 'nome', 'sigla'])
+        );
+    }
+
     /**
      * Exibe um setor específico.
      */

@@ -2,33 +2,33 @@
 
 namespace Database\Seeders;
 
+use App\Models\Role;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class RoleSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('roles')->insert([
+        $roles = [
             [
                 'nome' => 'Administrador',
                 'descricao' => 'Gerencia usuários, permissões e configurações do sistema.',
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
             [
                 'nome' => 'Gestor de Almoxarifado',
                 'descricao' => 'Gerencia materiais, estoque, entradas e retiradas.',
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
             [
                 'nome' => 'Servidor',
                 'descricao' => 'Consulta materiais e solicita retiradas do almoxarifado.',
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
-        ]);
+        ];
+
+        foreach ($roles as $role) {
+            Role::updateOrCreate(
+                ['nome' => $role['nome']],
+                ['descricao' => $role['descricao']]
+            );
+        }
     }
 }
-

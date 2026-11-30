@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoriaController;
@@ -20,12 +19,17 @@ use App\Http\Controllers\Api\Admin\ConfiguracaoSistemaController;
 use App\Http\Controllers\Api\Admin\BackupSistemaController;
 use App\Http\Middleware\RegistrarAuditoria;
 
-// Rota pública
+// =====================================================
+// ROTAS PÚBLICAS
+// =====================================================
+
 Route::post('/login', [AuthController::class, 'login']);
+
 Route::post(
     '/solicitacoes-acesso',
     [SolicitacaoAcessoController::class, 'store']
 );
+
 Route::post(
     '/forgot-password',
     [AuthController::class, 'solicitarRedefinicao']
@@ -36,71 +40,130 @@ Route::post(
     [AuthController::class, 'redefinirSenha']
 );
 
-// Rotas para usuários autenticados
+Route::get(
+    '/setores-publicos',
+    [SetorController::class, 'publicos']
+);
+
+
+// =====================================================
+// ROTAS AUTENTICADAS
+// =====================================================
+
 Route::middleware(['auth:sanctum', 'usuario.ativo'])->group(function () {
 
     Route::get('/user', [AuthController::class, 'me']);
 
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Somente administrador
-    Route::middleware('perfil:Administrador')
-        ->middleware(RegistrarAuditoria::class)
-        ->prefix('admin')
+
+    // =================================================
+    // ADMINISTRADOR
+    // =================================================
+
+    Route::prefix('admin')
+        ->middleware([
+            'perfil:Administrador',
+            RegistrarAuditoria::class,
+        ])
         ->group(function () {
 
-            // Configurações gerais do sistema
-            Route::get('/configuracoes', [ConfiguracaoSistemaController::class, 'index']);
-            Route::put('/configuracoes', [ConfiguracaoSistemaController::class, 'update']);
+            // Configurações do sistema
+            Route::get(
+                '/configuracoes',
+                [ConfiguracaoSistemaController::class, 'index']
+            );
 
-            // Backup manual do banco, exclusivo do administrador
-            Route::get('/backups', [BackupSistemaController::class, 'index']);
-            Route::post('/backups', [BackupSistemaController::class, 'store']);
-            Route::get('/backups/{backup}/download', [BackupSistemaController::class, 'download']);
+            Route::put(
+                '/configuracoes',
+                [ConfiguracaoSistemaController::class, 'update']
+            );
 
-            // Logs de auditoria (consulta/exportação)
-            Route::get('/logs', [LogSistemaController::class, 'index']);
-            Route::get('/logs/exportar', [LogSistemaController::class, 'exportar']);
+            // Backups
+            Route::get(
+                '/backups',
+                [BackupSistemaController::class, 'index']
+            );
 
-            // Gestão de usuários
-            Route::get('/usuarios', [UsuarioController::class, 'index']);
+            Route::post(
+                '/backups',
+                [BackupSistemaController::class, 'store']
+            );
 
-            Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update']);
+            Route::get(
+                '/backups/{backup}/download',
+                [BackupSistemaController::class, 'download']
+            );
+
+            // Logs de auditoria
+            Route::get(
+                '/logs',
+                [LogSistemaController::class, 'index']
+            );
+
+            Route::get(
+                '/logs/exportar',
+                [LogSistemaController::class, 'exportar']
+            );
+
+            // Usuários
+            Route::get(
+                '/usuarios',
+                [UsuarioController::class, 'index']
+            );
+
+            Route::put(
+                '/usuarios/{usuario}',
+                [UsuarioController::class, 'update']
+            );
 
             Route::patch(
                 '/usuarios/{usuario}/status',
                 [UsuarioController::class, 'atualizarStatus']
             );
 
+            // Rota de teste do administrador
             Route::get('/teste', function () {
                 return response()->json([
                     'message' => 'Acesso autorizado ao administrador.',
                 ]);
             });
 
+            // Solicitações de acesso
             Route::prefix('solicitacoes-acesso')->group(function () {
-            Route::get('/', [SolicitacaoAcessoController::class, 'index']);
-            Route::get('/{solicitacao}', [SolicitacaoAcessoController::class, 'show']);
 
-            Route::post('/{solicitacao}/aprovar', [
-                SolicitacaoAcessoController::class,
-                'aprovar'
-            ]);
+                Route::get(
+                    '/',
+                    [SolicitacaoAcessoController::class, 'index']
+                );
 
-            Route::post('/{solicitacao}/rejeitar', [
-                SolicitacaoAcessoController::class,
-                'rejeitar'
-            ]);
+                Route::get(
+                    '/{solicitacao}',
+                    [SolicitacaoAcessoController::class, 'show']
+                );
+
+                Route::post(
+                    '/{solicitacao}/aprovar',
+                    [SolicitacaoAcessoController::class, 'aprovar']
+                );
+
+                Route::post(
+                    '/{solicitacao}/rejeitar',
+                    [SolicitacaoAcessoController::class, 'rejeitar']
+                );
+            });
         });
 
-            // Consulta de usuários cadastrados
-            Route::get('/usuarios', [UsuarioController::class, 'index']);
-        });
 
-    // Administrador e gestor do almoxarifado
-    Route::middleware('perfil:Administrador,Gestor de Almoxarifado')
-        ->middleware(RegistrarAuditoria::class)
-        ->prefix('gestao')
+    // =================================================
+    // GESTÃO: ADMINISTRADOR E GESTOR
+    // =================================================
+
+    Route::prefix('gestao')
+        ->middleware([
+            'perfil:Administrador,Gestor de Almoxarifado',
+            RegistrarAuditoria::class,
+        ])
         ->group(function () {
 
             Route::get('/teste', function () {
@@ -109,191 +172,328 @@ Route::middleware(['auth:sanctum', 'usuario.ativo'])->group(function () {
                 ]);
             });
 
-            // Consulta das solicitações de retirada
+            // Solicitações de retirada
             Route::get(
                 '/solicitacoes-retirada',
                 [SolicitacaoRetiradaController::class, 'index']
             );
 
-            // Consulta das movimentações patrimoniais
-            Route::get(
-                '/movimentacoes-patrimoniais',
-                [MovimentacaoPatrimonialController::class, 'index']
-            );
-            
-            // Consulta de movimentações de estoque
-            Route::get(
-                '/movimentacoes-estoque',
-                [MovimentacaoPatrimonialController::class, 'estoque']
-            );
-            // Consulta de uma solicitação específica
             Route::get(
                 '/solicitacoes-retirada/{id}',
                 [SolicitacaoRetiradaController::class, 'show']
             );
 
-            // Dados da manutenção pelo gestor de almoxarifado
-            Route::get('/manutencoes', [ManutencaoController::class, 'index']);
-            Route::post('/manutencoes', [ManutencaoController::class, 'store']);
+            // Movimentações patrimoniais
+            Route::get(
+                '/movimentacoes-patrimoniais',
+                [MovimentacaoPatrimonialController::class, 'index']
+            );
 
-            // Consulta de bens patrimoniais
+            // Movimentações de estoque
+            Route::get(
+                '/movimentacoes-estoque',
+                [MovimentacaoPatrimonialController::class, 'estoque']
+            );
+
+            // Manutenções
+            Route::get(
+                '/manutencoes',
+                [ManutencaoController::class, 'index']
+            );
+
+            Route::post(
+                '/manutencoes',
+                [ManutencaoController::class, 'store']
+            );
+
+            // Bens patrimoniais
             Route::get(
                 '/bens-patrimoniais',
                 [BemPatrimonialController::class, 'index']
             );
 
-            // Cadastro de bem patrimonial
             Route::post(
                 '/bens-patrimoniais',
                 [BemPatrimonialController::class, 'store']
             );
 
-            // Consulta individual de bem patrimonial
-            Route::get('/bens-patrimoniais/{id}', [
-                BemPatrimonialController::class,
-                'show'
-            ]);
+            Route::get(
+                '/bens-patrimoniais/{id}',
+                [BemPatrimonialController::class, 'show']
+            );
 
-            // Edição do bem patrimonial
-            Route::put('/bens-patrimoniais/{id}', [
-                BemPatrimonialController::class,
-                'update'
-            ]);
+            Route::put(
+                '/bens-patrimoniais/{id}',
+                [BemPatrimonialController::class, 'update']
+            );
 
-            // Atendimento restrito ao Gestor de Almoxarifado
-            Route::middleware('perfil:Gestor de Almoxarifado')->group(function () {
-                Route::post(
-                    '/solicitacoes-retirada/{id}/atender',
-                    [SolicitacaoRetiradaController::class, 'atender']
-                );
-            });
+            // Atendimento exclusivo do Gestor de Almoxarifado
+            Route::post(
+                '/solicitacoes-retirada/{id}/atender',
+                [SolicitacaoRetiradaController::class, 'atender']
+            )->middleware('perfil:Gestor de Almoxarifado');
         });
 
-    // Servidor
-    Route::middleware('perfil:Servidor')
-        ->middleware(RegistrarAuditoria::class)
-        ->prefix('servidor')
+
+    // =================================================
+    // SERVIDOR
+    // =================================================
+
+    Route::prefix('servidor')
+        ->middleware([
+            'perfil:Servidor',
+            RegistrarAuditoria::class,
+        ])
         ->group(function () {
 
-        Route::get('/teste', function () {
-            return response()->json([
-                'message' => 'Acesso autorizado ao servidor.',
-            ]);
+            Route::get('/teste', function () {
+                return response()->json([
+                    'message' => 'Acesso autorizado ao servidor.',
+                ]);
+            });
+
+            // Histórico de solicitações do servidor
+            Route::get(
+                '/solicitacoes-retirada',
+                [SolicitacaoRetiradaController::class, 'minhasSolicitacoes']
+            );
+
+            // Bens disponíveis para solicitação
+            Route::get(
+                '/bens-patrimoniais',
+                [BemPatrimonialController::class, 'indexServidor']
+            );
+
+            // Criar solicitação de retirada
+            Route::post(
+                '/solicitacoes-retirada',
+                [SolicitacaoRetiradaController::class, 'store']
+            );
         });
 
-        // Consulta do histórico de solicitações do servidor autenticado
-        Route::get(
-            '/solicitacoes-retirada',
-            [SolicitacaoRetiradaController::class, 'minhasSolicitacoes']
-        );
 
-        // Consulta de bens patrimoniais disponíveis para solicitação
-        Route::get(
-            '/bens-patrimoniais',
-            [BemPatrimonialController::class, 'indexServidor']
-        );
+    // =================================================
+    // CATEGORIAS
+    // =================================================
 
-        // Abertura de solicitação de retirada
+    // Consulta para usuários autenticados
+    Route::get(
+        '/categorias',
+        [CategoriaController::class, 'index']
+    );
+
+    Route::get(
+        '/categorias/{id}',
+        [CategoriaController::class, 'show']
+    );
+
+    // Operações restritas ao Administrador e Gestor de Almoxarifado
+    Route::middleware([
+        'perfil:Administrador,Gestor de Almoxarifado',
+        RegistrarAuditoria::class,
+    ])->group(function () {
+
         Route::post(
-            '/solicitacoes-retirada',
-            [SolicitacaoRetiradaController::class, 'store']
+            '/categorias',
+            [CategoriaController::class, 'store']
+        );
+
+        Route::put(
+            '/categorias/{categoria}',
+            [CategoriaController::class, 'update']
+        );
+
+        Route::delete(
+            '/categorias/{id}',
+            [CategoriaController::class, 'destroy']
         );
     });
 
-    // Categorias: consulta para usuários autenticados
-    Route::get('/categorias', [CategoriaController::class, 'index']);
-    Route::get('/categorias/{id}', [CategoriaController::class, 'show']);
 
-    // Categorias: operações restritas à gestão
-    Route::middleware('perfil:Gestor de Almoxarifado')
-        ->middleware(RegistrarAuditoria::class)
-        ->group(function () {
-            Route::post('/categorias', [CategoriaController::class, 'store']);
-            Route::put('/categorias/{categoria}', [CategoriaController::class, 'update']);
-            Route::delete('/categorias/{id}', [CategoriaController::class, 'destroy']);
-        });
+    // =================================================
+    // FORNECEDORES
+    // =================================================
 
-    // Consulta de fornecedores para usuários autenticados
-    Route::get('/fornecedores', [FornecedorController::class, 'index']);
-    Route::get('/fornecedores/{id}', [FornecedorController::class, 'show']);
+    // Consulta para usuários autenticados
+    Route::get(
+        '/fornecedores',
+        [FornecedorController::class, 'index']
+    );
 
-    // Operações de gestão de fornecedores
-    Route::middleware('perfil:Administrador,Gestor de Almoxarifado')
-        ->middleware(RegistrarAuditoria::class)
-        ->group(function () {
-            Route::post('/fornecedores', [FornecedorController::class, 'store']);
-            Route::put('/fornecedores/{id}', [FornecedorController::class, 'update']);
-            Route::delete('/fornecedores/{id}', [FornecedorController::class, 'destroy']);
-        });
+    Route::get(
+        '/fornecedores/{id}',
+        [FornecedorController::class, 'show']
+    );
 
-    // Consulta de setores para usuários autenticados
-    Route::get('/setores', [SetorController::class, 'index']);
-    Route::get('/setores/{id}', [SetorController::class, 'show']);
+    // Operações restritas à administração e gestão
+    Route::middleware([
+        'perfil:Administrador,Gestor de Almoxarifado',
+        RegistrarAuditoria::class,
+    ])->group(function () {
 
-    // Operações de gestão de setores
-    Route::middleware('perfil:Administrador,Gestor de Almoxarifado')
-        ->middleware(RegistrarAuditoria::class)
-        ->group(function () {
-            Route::post('/setores', [SetorController::class, 'store']);
-            Route::put('/setores/{id}', [SetorController::class, 'update']);
-            Route::delete('/setores/{id}', [SetorController::class, 'destroy']);
-        });
-    
-    // Consulta de responsáveis para usuários autenticados
-    Route::get('/responsaveis', [ResponsavelController::class, 'index']);
-    Route::get('/responsaveis/{id}', [ResponsavelController::class, 'show']);
+        Route::post(
+            '/fornecedores',
+            [FornecedorController::class, 'store']
+        );
 
-    // Operações de gestão de responsáveis
-    Route::middleware('perfil:Administrador,Gestor de Almoxarifado')
-        ->middleware(RegistrarAuditoria::class)
-        ->group(function () {
-            Route::post('/responsaveis', [ResponsavelController::class, 'store']);
-            Route::put('/responsaveis/{id}', [ResponsavelController::class, 'update']);
-            Route::delete('/responsaveis/{id}', [ResponsavelController::class, 'destroy']);
-        });
+        Route::put(
+            '/fornecedores/{id}',
+            [FornecedorController::class, 'update']
+        );
 
-    // Consulta de materiais para usuários autenticados
-    Route::get('/materiais', [MaterialController::class, 'index']);
-    Route::get('/materiais/{id}', [MaterialController::class, 'show']);
+        Route::delete(
+            '/fornecedores/{id}',
+            [FornecedorController::class, 'destroy']
+        );
+    });
 
-    // Operações de gestão de materiais
-    Route::middleware('perfil:Gestor de Almoxarifado')
-        ->middleware(RegistrarAuditoria::class)
-        ->group(function () {
-            Route::post('/materiais', [MaterialController::class, 'store']);
-            Route::put('/materiais/{id}', [MaterialController::class, 'update']);
-            Route::delete('/materiais/{id}', [MaterialController::class, 'destroy']);
-        });
 
-    
-    // Entradas de estoque: operações restritas à gestão
-    Route::middleware('perfil:Administrador,Gestor de Almoxarifado')
-        ->middleware(RegistrarAuditoria::class)
-        ->group(function () {
+    // =================================================
+    // SETORES
+    // =================================================
 
-            // Cadastro de entrada
-            Route::post(
-                '/entradas-estoque',
-                [EntradaEstoqueController::class, 'store']
-            );
+    // Consulta para usuários autenticados
+    Route::get(
+        '/setores',
+        [SetorController::class, 'index']
+    );
 
-            // Consulta das entradas
-            Route::get(
-                '/entradas-estoque',
-                [EntradaEstoqueController::class, 'index']
-            );
+    Route::get(
+        '/setores/{id}',
+        [SetorController::class, 'show']
+    );
 
-            // Consulta de uma entrada específica
-            Route::get(
-                '/entradas-estoque/{id}',
-                [EntradaEstoqueController::class, 'show']
-            );
+    // Operações restritas à administração e gestão
+    Route::middleware([
+        'perfil:Administrador,Gestor de Almoxarifado',
+        RegistrarAuditoria::class,
+    ])->group(function () {
 
-            // Download da nota fiscal
-            Route::get(
-                '/entradas-estoque/{id}/nota-fiscal',
-                [EntradaEstoqueController::class, 'baixarNotaFiscal']
-            );
-        });
+        Route::post(
+            '/setores',
+            [SetorController::class, 'store']
+        );
 
+        Route::put(
+            '/setores/{id}',
+            [SetorController::class, 'update']
+        );
+
+        Route::delete(
+            '/setores/{id}',
+            [SetorController::class, 'destroy']
+        );
+    });
+
+
+    // =================================================
+    // RESPONSÁVEIS
+    // =================================================
+
+    // Consulta para usuários autenticados
+    Route::get(
+        '/responsaveis',
+        [ResponsavelController::class, 'index']
+    );
+
+    Route::get(
+        '/responsaveis/{id}',
+        [ResponsavelController::class, 'show']
+    );
+
+    // Operações restritas à administração e gestão
+    Route::middleware([
+        'perfil:Administrador,Gestor de Almoxarifado',
+        RegistrarAuditoria::class,
+    ])->group(function () {
+
+        Route::post(
+            '/responsaveis',
+            [ResponsavelController::class, 'store']
+        );
+
+        Route::put(
+            '/responsaveis/{id}',
+            [ResponsavelController::class, 'update']
+        );
+
+        Route::delete(
+            '/responsaveis/{id}',
+            [ResponsavelController::class, 'destroy']
+        );
+    });
+
+
+    // =================================================
+    // MATERIAIS
+    // =================================================
+
+    // Consulta para usuários autenticados
+    Route::get(
+        '/materiais',
+        [MaterialController::class, 'index']
+    );
+
+    Route::get(
+        '/materiais/{id}',
+        [MaterialController::class, 'show']
+    );
+
+    // Operações restritas ao Administrador e Gestor de Almoxarifado
+    Route::middleware([
+        'perfil:Administrador,Gestor de Almoxarifado',
+        RegistrarAuditoria::class,
+    ])->group(function () {
+
+        Route::post(
+            '/materiais',
+            [MaterialController::class, 'store']
+        );
+
+        Route::put(
+            '/materiais/{id}',
+            [MaterialController::class, 'update']
+        );
+
+        Route::delete(
+            '/materiais/{id}',
+            [MaterialController::class, 'destroy']
+        );
+    });
+
+
+    // =================================================
+    // ENTRADAS DE ESTOQUE
+    // =================================================
+
+    // Operações restritas à administração e gestão
+    Route::middleware([
+        'perfil:Administrador,Gestor de Almoxarifado',
+        RegistrarAuditoria::class,
+    ])->group(function () {
+
+        // Cadastro de entrada
+        Route::post(
+            '/entradas-estoque',
+            [EntradaEstoqueController::class, 'store']
+        );
+
+        // Consulta das entradas
+        Route::get(
+            '/entradas-estoque',
+            [EntradaEstoqueController::class, 'index']
+        );
+
+        // Consulta de entrada específica
+        Route::get(
+            '/entradas-estoque/{id}',
+            [EntradaEstoqueController::class, 'show']
+        );
+
+        // Download da nota fiscal
+        Route::get(
+            '/entradas-estoque/{id}/nota-fiscal',
+            [EntradaEstoqueController::class, 'baixarNotaFiscal']
+        );
+    });
 });

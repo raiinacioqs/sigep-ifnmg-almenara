@@ -8,11 +8,11 @@ use App\Models\LogSistema;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use App\Models\Role;
 use App\Models\Setor;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Hash;
 
 class SolicitacaoAcessoController extends Controller
 {
@@ -61,12 +61,29 @@ class SolicitacaoAcessoController extends Controller
         return response()->json($solicitacao);
     }
 
+    
     /**
      * Aprova a solicitação e cria a conta do usuário.
      */
-    public function aprovar(SolicitacaoAcesso $solicitacao)
+    public function aprovar(Request $request, SolicitacaoAcesso $solicitacao)
     {
-        $resultado = DB::transaction(function () use ($solicitacao) {
+        // Validar a senha definida pelo administrador
+        $dados = $request->validate([
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'max:72',
+                'confirmed',
+            ],
+        ], [
+            'password.required' => 'Informe a senha inicial do usuário.',
+            'password.min' => 'A senha deve ter pelo menos 8 caracteres.',
+            'password.max' => 'A senha não pode ultrapassar 72 caracteres.',
+            'password.confirmed' => 'A confirmação da senha não corresponde.',
+        ]);
+
+        $resultado = DB::transaction(function () use ($solicitacao, $dados) {
             $solicitacao = SolicitacaoAcesso::whereKey($solicitacao->id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -99,9 +116,7 @@ class SolicitacaoAcessoController extends Controller
                 'role_id' => $solicitacao->role_id,
                 'setor_id' => $solicitacao->setor_id,
                 'status' => 'ativo',
-
-                // Senha aleatória. Não será exibida ao administrador.
-                'password' => Str::random(64),
+                'password' => Hash::make($dados['password']),
             ]);
 
             $solicitacao->update([
@@ -126,6 +141,7 @@ class SolicitacaoAcessoController extends Controller
             'data' => $resultado['solicitacao'],
         ]);
     }
+
 
     /**
      * Rejeita uma solicitação de acesso.

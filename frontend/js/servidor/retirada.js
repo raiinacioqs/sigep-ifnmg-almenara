@@ -89,6 +89,7 @@
             }
 
             itens.forEach(item => {
+                console.log('Material retornado pela API:', item);
                 const opcao = document.createElement('option');
 
                 opcao.value = item.id;
@@ -98,8 +99,12 @@
                         `${item.numero_tombo} - ${item.descricao} ` +
                         `(Setor: ${item.setor?.nome || 'Não informado'})`;
                 } else {
+                    const quantidadeEstoque = Number(
+                        item.estoque?.quantidade_atual ?? 0
+                    );
+
                     opcao.textContent =
-                        `${item.nome} - Estoque: ${item.quantidade_atual ?? 0}`;
+                        `${item.nome} - Estoque: ${quantidadeEstoque}`;
                 }
 
                 campoMaterial.appendChild(opcao);
@@ -202,6 +207,18 @@
         'listaHistoricoMobile'
     );
 
+    function formatarQuantidade(valor) {
+        const quantidade = Number(valor);
+
+        if (!Number.isFinite(quantidade)) {
+            return '—';
+        }
+
+        return quantidade.toLocaleString('pt-BR', {
+            maximumFractionDigits: 3
+        });
+    }
+
     function formatarData(data) {
         if (!data) return '—';
 
@@ -266,7 +283,9 @@
             quantidade:
                 item.quantidade_solicitada ??
                 item.quantidade ??
-                '—'
+                '—',
+            unidade:
+                item.material?.unidade_medida || ''
         }));
     }
 
@@ -302,6 +321,13 @@
             const itens = obterItensSolicitacao(solicitacao);
 
             itens.forEach(item => {
+
+                const quantidadeFormatada = formatarQuantidade(item.quantidade);
+
+                const quantidadeComUnidade = item.unidade
+                    ? `${quantidadeFormatada} ${item.unidade}`
+                    : quantidadeFormatada;
+
                 // Linha para desktop
                 const linha = document.createElement('tr');
 
@@ -311,7 +337,7 @@
 
                 const celulaQuantidade = document.createElement('td');
                 celulaQuantidade.className = 'text-dark fw-bold';
-                celulaQuantidade.textContent = item.quantidade;
+                celulaQuantidade.textContent = quantidadeComUnidade;
 
                 const celulaData = document.createElement('td');
                 celulaData.className = 'text-muted';
@@ -357,7 +383,7 @@
                 textoData.textContent = `Data: ${data}`;
 
                 const textoQuantidade = document.createElement('span');
-                textoQuantidade.textContent = `Qtd: ${item.quantidade}`;
+                textoQuantidade.textContent = `Quantidade: ${quantidadeComUnidade}`;
 
                 detalhes.append(textoData, textoQuantidade);
                 card.append(cabecalho, detalhes);

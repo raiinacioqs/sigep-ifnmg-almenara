@@ -9,6 +9,26 @@
 
     const endpoint = '/admin/solicitacoes-acesso';
 
+    const elementoModal = document.getElementById('modalSenhaInicial');
+
+    const modalAprovar = bootstrap.Modal.getOrCreateInstance(
+        elementoModal
+    );
+
+    const formSenha = document.getElementById('formSenhaInicial');
+
+    const campoSenha = document.getElementById('senhaInicial');
+
+    const campoConfirmarSenha = document.getElementById(
+        'confirmarSenhaInicial'
+    );
+
+    const botaoConfirmarAprovacao = document.getElementById(
+        'btnConfirmarAprovacao'
+    );
+
+    let solicitacaoSelecionada = null;
+
     function escaparHTML(valor) {
         return String(valor ?? '').replace(/[&<>"']/g, caractere => {
             const entidades = {
@@ -178,26 +198,29 @@
     }
 
     async function analisarSolicitacao(id, acao, botao) {
-        const nomeAcao = acao === 'aprovar'
-            ? 'aprovar'
-            : 'rejeitar';
+        if (acao === 'aprovar') {
+            solicitacaoSelecionada = id;
 
-        if (!confirm(
-            `Tem certeza de que deseja ${nomeAcao} esta solicitação?`
-        )) {
+            formSenha.reset();
+
+            campoSenha.setCustomValidity('');
+            campoConfirmarSenha.setCustomValidity('');
+
+            modalAprovar.show();
+
             return;
         }
 
-        let observacao = '';
+        if (!confirm('Tem certeza de que deseja rejeitar esta solicitação?')) {
+            return;
+        }
 
-        if (acao === 'rejeitar') {
-            observacao = prompt(
-                'Informe o motivo da rejeição (opcional):'
-            );
+        const observacao = prompt(
+            'Informe o motivo da rejeição (opcional):'
+        );
 
-            if (observacao === null) {
-                return;
-            }
+        if (observacao === null) {
+            return;
         }
 
         const textoOriginal = botao.textContent;
@@ -206,37 +229,24 @@
         botao.textContent = 'Processando...';
 
         try {
-            const opcoes = {
-                method: 'POST'
-            };
-
-            if (acao === 'rejeitar') {
-                opcoes.body = {
-                    observacao: observacao.trim()
-                };
-            }
-
             const resposta = await SIGEPAPI.requisicao(
-                `${endpoint}/${id}/${acao}`,
-                opcoes
+                `${endpoint}/${id}/rejeitar`,
+                {
+                    method: 'POST',
+                    body: {
+                        observacao: observacao.trim()
+                    }
+                }
             );
 
-            alert(
-                resposta.message ??
-                'Solicitação analisada com sucesso.'
-            );
+            alert(resposta.message ?? 'Solicitação rejeitada com sucesso.');
 
             await carregarSolicitacoes();
 
         } catch (erro) {
-            console.error(
-                `Erro ao ${nomeAcao} solicitação:`,
-                erro
-            );
+            console.error('Erro ao rejeitar solicitação:', erro);
 
-            alert(
-                `Não foi possível ${nomeAcao} a solicitação.`
-            );
+            alert(erro.message || 'Não foi possível rejeitar a solicitação.');
 
             botao.disabled = false;
             botao.textContent = textoOriginal;
@@ -258,5 +268,93 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         carregarSolicitacoes();
+    });
+
+
+    formSenha.addEventListener('submit', async function (evento) {
+        evento.preventDefault();
+
+        if (!formSenha.checkValidity()) {
+            formSenha.classList.add('was-validated');
+            return;
+        }
+
+        const senha = campoSenha.value;
+        const confirmacao = campoConfirmarSenha.value;
+
+        if (senha.length < 8) {
+            campoSenha.setCustomValidity(
+                'A senha deve ter pelo menos 8 caracteres.'
+            );
+
+            campoSenha.reportValidity();
+            return;
+        }
+
+        campoSenha.setCustomValidity('');
+
+        if (senha !== confirmacao) {
+            campoConfirmarSenha.setCustomValidity(
+                'As senhas não correspondem.'
+            );
+
+            campoConfirmarSenha.reportValidity();
+            return;
+        }
+
+        campoConfirmarSenha.setCustomValidity('');
+
+        if (!solicitacaoSelecionada) {
+            alert('Nenhuma solicitação foi selecionada.');
+            return;
+        }
+
+        botaoConfirmarAprovacao.disabled = true;
+        botaoConfirmarAprovacao.textContent = 'Aprovando...';
+
+        try {
+            const resposta = await SIGEPAPI.requisicao(
+                `${endpoint}/${solicitacaoSelecionada}/aprovar`,
+                {
+                    method: 'POST',
+                    body: {
+                        password: senha,
+                        password_confirmation: confirmacao
+                    }
+                }
+            );
+
+            modalAprovar.hide();
+
+            alert(
+                resposta.message ??
+                'Solicitação aprovada e usuário criado com sucesso.'
+            );
+
+            await carregarSolicitacoes();
+
+        } catch (erro) {
+            console.error('Erro ao aprovar solicitação:', erro);
+
+            alert(
+                erro.message ||
+                'Não foi possível aprovar a solicitação.'
+            );
+
+        } finally {
+            botaoConfirmarAprovacao.disabled = false;
+            botaoConfirmarAprovacao.textContent =
+                'Aprovar e criar usuário';
+        }
+    });
+
+    elementoModal.addEventListener('hidden.bs.modal', function () {
+        formSenha.reset();
+        formSenha.classList.remove('was-validated');
+
+        campoSenha.setCustomValidity('');
+        campoConfirmarSenha.setCustomValidity('');
+
+        solicitacaoSelecionada = null;
     });
 })();

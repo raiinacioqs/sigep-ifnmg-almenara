@@ -1,4 +1,4 @@
-const API_BASE_URL = '/api';
+const API_BASE_URL = 'http://api.sigep.local/api';
 
 const CHAVE_TOKEN = 'sigep_token';
 
