@@ -1,6 +1,6 @@
-# SIGEP --- Sistema de Gestão Patrimonial do IFNMG
+# SIGEP - Sistema de Gestão Patrimonial do IFNMG - Campus Almenara
 
-Sistema de gestão patrimonial desenvolvido para o IFNMG --- Campus
+Sistema de gestão patrimonial desenvolvido para o IFNMG - Campus
 Almenara. Este documento orienta a instalação e execução do projeto em
 uma máquina local com **Windows** ou **Linux**.
 
